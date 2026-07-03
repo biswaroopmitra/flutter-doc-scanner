@@ -30,7 +30,27 @@ class _HomePageState extends State<HomePage> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    return SafeArea(child: SizedBox.expand());
+    return SafeArea(
+      child: SizedBox.expand(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(context).height * HEIGHT_PCT,
+              width: MediaQuery.sizeOf(context).width * WIDTH_PCT,
+              child: CameraPreview(cameraController!),
+            ),
+            IconButton(
+              onPressed: () {},
+              icon: const Icon(Icons.camera),
+              iconSize: 100,
+              color: Colors.red,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _showCameraController() async {
