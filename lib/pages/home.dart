@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:doc_scanner/config-constants/app-bar-constants.dart';
 import 'package:flutter/material.dart';
+import 'package:gal/gal.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -9,9 +10,24 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   List<CameraDescription> cameras = [];
   CameraController? cameraController;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (cameraController == null ||
+        cameraController?.value.isInitialized == false) {
+      return;
+    }
+
+    if (state == AppLifecycleState.inactive) {
+      cameraController?.dispose();
+    } else if (state == AppLifecycleState.resumed) {
+      _showCameraController();
+    }
+  }
 
   @override
   void initState() {
@@ -42,7 +58,10 @@ class _HomePageState extends State<HomePage> {
               child: CameraPreview(cameraController!),
             ),
             IconButton(
-              onPressed: () {},
+              onPressed: () async {
+                XFile image = await cameraController!.takePicture();
+                Gal.putImage(image.path);
+              },
               icon: const Icon(Icons.camera),
               iconSize: 100,
               color: Colors.red,
@@ -64,9 +83,17 @@ class _HomePageState extends State<HomePage> {
         );
       });
 
-      cameraController?.initialize().then((_) {
-        setState(() {});
-      });
+      cameraController
+          ?.initialize()
+          .then((_) {
+            if (!mounted) {
+              return;
+            }
+            setState(() {});
+          })
+          .catchError((Object error) {
+            print('Error initializing camera: $error');
+          });
     }
   }
 }
